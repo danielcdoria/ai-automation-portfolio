@@ -1,6 +1,6 @@
 # AI Automation Portfolio
 
-I'm a Brazilian developer that build automations using ai
+I'm a software developer from Brazil building AI-powered automations with n8n and the Claude API. Each project in this repo includes the workflow file and instructions to run it locally.
 
 ## Project 1: AI Lead Gatekeeper
 
@@ -13,6 +13,8 @@ I'm a Brazilian developer that build automations using ai
 2. **Claude (Anthropic)** – reads the company and the message and returns a JSON with the classification and the reason. The email is not sent to the AI (data minimization).
 3. **Edit Fields** – parses Claude's text response into structured fields, so the next node can read them.
 4. **If** – if the lead is hot, it goes to the alert branch; otherwise, it goes to the CRM branch.
+
+> **Language note:** the prompt and labels are in Portuguese because the target clients are Brazilian: `quente` = hot, `morno` = warm, `frio` = cold.
 
 ### Tech stack
 n8n, Docker Compose, Claude API (Haiku), Webhooks, JSON
@@ -28,13 +30,21 @@ n8n, Docker Compose, Claude API (Haiku), Webhooks, JSON
    ```bash
    curl -X POST http://localhost:5678/webhook-test/novo-lead \
      -H "Content-Type: application/json" \
-     -d '{"nome":"Maria","email":"maria@example.com","empresa":"Pousada Sol","mensagem":"I need a website with online booking this month. Budget up to $600."}'
+     -d '{"nome":"Mariana Souza","email":"mariana@example.com","empresa":"Pousada Mar Azul","mensagem":"Só queria saber quanto custa, seria mais pra frente mesmo."}'
    ```
 
-### Example output
+### Example output (real run)
 ```json
-{"classificacao": "hot", "motivo": "[write here the reason Claude gave you]"}
+{
+  "nome": "Mariana Souza",
+  "email": "mariana@example.com",
+  "classificacao": "morno",
+  "motivo": "Demonstra interesse em site para pousada, mas não informou prazo nem orçamento e indicou que seria mais para frente."
+}
 ```
 
 ### Next steps
-- [2 or 3 things you plan to add, e.g. Slack alert, CRM, error handling]
+- Send a Slack alert for hot leads
+- Add every lead to HubSpot CRM
+- Add an error workflow for when the model returns invalid JSON
+- Replace the curl test with a real web form
