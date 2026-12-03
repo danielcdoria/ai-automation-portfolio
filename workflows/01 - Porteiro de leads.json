@@ -28,7 +28,7 @@
         "messages": {
           "values": [
             {
-              "content": "=Você classifica leads de uma agência que faz sites para pousadas.\n\nLead:\nNome: {{ $json.body.nome }}\nEmpresa: {{ $json.body.empresa }}\nMensagem: {{ $json.body.mensagem }}\n\nCritérios:\n- quente: necessidade clara E (prazo curto OU orçamento informado)\n- morno: tem interesse, mas sem prazo nem orçamento\n- frio: só curiosidade, pedido fora do escopo ou spam\n\nRegras do orçamento:\n- número em reais, só dígitos (ex.: 4500)\n- se for uma faixa, use o MENOR valor\n- se não houver orçamento, use null\n\nResponda APENAS com um JSON válido, sem texto antes ou depois e sem ```:\n{\"classificacao\": \"quente\" | \"morno\" | \"frio\", \"motivo\": \"frase curta\", \"orcamento\": número ou null}"
+              "content": "=Você classifica leads de uma empresa que vende site para pousadas\n\nLead: \nNome: {{ $json.body.nome }}\nEmpresa: {{ $json.body.empresa }}\nMensagem: {{ $json.body.mensagem }}\n\nCritérios de avaliação:\n- quente: necessidade clara e (prazo curto ou orçamento informado)\n- morno: tem interesse, mas não informou o prazo nem o orçamento, ou o prazo veio, mas não é tão curto (curto <= 30 dias)\n- frio: só curiosidade, pedido fora do escopo ou spam\n\nRegras do orçamento:\n- número em reais, só digitos (ex.: 5000)\n- Se não tiver sido informado deixe null (sem aspas)\n- se for uma faixa de valor, use o menor valor\n\nRegras de desempate:\n- Se o lead disser que não tem pressa (\"sem pressa\", \"mais pra frente\", \"ano que vem\"), classifique no máximo como morno, mesmo que informe orçamento.\n\nResponda apenas o JSON válido, sem texto antes ou depois e sem ```:\n{\"classificacao\": \"quente\" | \"morno\" | \"frio\", \"motivo\": \"frase curta\", \"orcamento\": numero ou null}"
             }
           ]
         },
@@ -301,7 +301,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "d34f75d9-81ef-4529-8196-aea93adb3881",
+  "versionId": "0eb3ddd8-4ae2-4ca3-8620-6cff5f759a9a",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
