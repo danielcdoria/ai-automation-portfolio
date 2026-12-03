@@ -1,18 +1,18 @@
 # AI Automation Portfolio
 
-[One sentence: who you are and what this repo shows.]
+I'm a Brazilian developer that build automations using ai
 
 ## Project 1: AI Lead Gatekeeper
 
-**Problem:** Usually, most of businesses lose hot leads, because they are giving their attention to cold or warm leads instead replying first the hot ones. So than they take a long time to reply the hot leads.
+**Problem:** Many businesses lose hot leads because they treat every message the same way. Cold and warm leads take their time, and the hot ones wait too long for a reply.
 
-**Solution:** The workflow receive the informations through HTTPS Post so that will analyze the message of the possible cliente and will split the lead by three types: hot, warm and cold. The owner of the businesses will only receive the hot one, while the warm and cold will be only put into the CRM.
+**Solution:** This workflow receives the lead data through an HTTP POST request, and Claude classifies each lead as hot, warm or cold. Hot leads trigger an alert to the owner, while warm and cold leads are only added to the CRM. *(The alert and CRM steps are currently placeholders.)*
 
 ### How it works
-1. **Webhook** – receives the informations through HTTPS Post
-2. **Claude (Anthropic)** – the ai will analyze the message and return if it is hot, warm or cold
-3. **Edit Fields** – exist to convert the data to something manipulable
-4. **If** – if the lead is hot the onwner will receive the alert, else will just put into the CRM
+1. **Webhook** – receives the lead data (name, email, company, message) through an HTTP POST request.
+2. **Claude (Anthropic)** – reads the company and the message and returns a JSON with the classification and the reason. The email is not sent to the AI (data minimization).
+3. **Edit Fields** – parses Claude's text response into structured fields, so the next node can read them.
+4. **If** – if the lead is hot, it goes to the alert branch; otherwise, it goes to the CRM branch.
 
 ### Tech stack
 n8n, Docker Compose, Claude API (Haiku), Webhooks, JSON
