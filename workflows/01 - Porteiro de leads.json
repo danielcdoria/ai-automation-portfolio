@@ -82,6 +82,18 @@
               "name": "orcamento",
               "value": "={{ JSON.parse($json.content.find(b => b.type === 'text').text).orcamento }}",
               "type": "number"
+            },
+            {
+              "id": "8e70051a-b8c2-4852-8572-cea2878e7f20",
+              "name": "empresa",
+              "value": "={{ $('Webhook').item.json.body.empresa }}",
+              "type": "string"
+            },
+            {
+              "id": "06cc302e-40ab-4817-b491-d2e354227c4a",
+              "name": "mensagem",
+              "value": "={{ $('Webhook').item.json.body.mensagem }}",
+              "type": "string"
             }
           ]
         },
@@ -189,17 +201,6 @@
       "typeVersion": 1,
       "position": [
         944,
-        -192
-      ],
-      "id": "6f009168-e0a0-4cc0-b7c5-0f96fa7c22a8",
-      "name": "hot"
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        944,
         128
       ],
       "id": "651247dd-9bf3-47cf-9cd0-6887a820b493",
@@ -226,9 +227,65 @@
       ],
       "id": "1baead44-83c8-463a-9531-02cbcf9857a9",
       "name": "unexpected"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#hot-leads",
+          "mode": "name"
+        },
+        "text": "=🔥 Novo lead QUENTE\nNome: {{ $json.nome }}\nEmpresa: {{ $json.empresa }}\nOrçamento: {{ $json.orcamento ? 'R$' + $json.orcamento : \"não informado\" }}\nMotivo: {{ $json.motivo }}\nMensagem: {{ $json.mensagem}}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        944,
+        -192
+      ],
+      "id": "5228c673-61b4-41ce-a04f-39bcf5a351c1",
+      "name": "Alert hot lead on slack",
+      "webhookId": "217a3d9e-7114-4a00-9ff6-d4121478dc67",
+      "credentials": {
+        "slackApi": {
+          "id": "1ykGBcCErVYt85aA",
+          "name": "Slack account"
+        }
+      }
     }
   ],
-  "pinData": {},
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "localhost:5678",
+            "user-agent": "curl/8.7.1",
+            "accept": "*/*",
+            "content-type": "application/json",
+            "content-length": "148"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "nome": "Eva",
+            "email": "eva@teste.com",
+            "empresa": "Pousada Mar",
+            "mensagem": "Quero refazer o site da pousada. Orçamento entre 2 e 3 mil, com pressa."
+          },
+          "webhookUrl": "http://localhost:5678/webhook-test/novo-lead",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
   "connections": {
     "Webhook": {
       "main": [
@@ -267,7 +324,7 @@
       "main": [
         [
           {
-            "node": "hot",
+            "node": "Alert hot lead on slack",
             "type": "main",
             "index": 0
           }
@@ -301,7 +358,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "0eb3ddd8-4ae2-4ca3-8620-6cff5f759a9a",
+  "versionId": "ab1e48ba-61c4-42bb-aa6e-fe9c2fe3c50e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
