@@ -12,7 +12,7 @@ I'm a software developer from Brazil building AI-powered automations with n8n an
 1. **Webhook** – receives the lead data (name, email, company, message) through an HTTP POST request.
 2. **Claude (Anthropic)** – reads the company and the message and returns a JSON with the classification and the reason. The email is not sent to the AI (data minimization).
 3. **Edit Fields** – parses Claude's text response into structured fields, so the next node can read them.
-4. **If** – if the lead is hot, it goes to the alert branch; otherwise, it goes to the CRM branch.
+4. **Switch** – routes each lead by classification: hot, warm or cold (each branch is currently a placeholder).
 
 > **Language note:** the prompt and labels are in Portuguese because the target clients are Brazilian: `quente` = hot, `morno` = warm, `frio` = cold.
 
