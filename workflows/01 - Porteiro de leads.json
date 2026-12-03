@@ -28,7 +28,7 @@
         "messages": {
           "values": [
             {
-              "content": "=Você classifica leads de uma agência que faz sites para pousadas.\n\nLead:\nNome: {{ $json.body.nome }}\nEmpresa: {{ $json.body.empresa }}\nMensagem: {{ $json.body.mensagem }}\n\nCritérios:\n- quente: necessidade clara E (prazo curto OU orçamento informado)\n- morno: tem interesse, mas sem prazo nem orçamento\n- frio: só curiosidade, pedido fora do escopo ou spam\n\nResponda APENAS com um JSON válido, sem texto antes ou depois e sem ```:\n{\"classificacao\": \"quente\" | \"morno\" | \"frio\", \"motivo\": \"frase curta em português\", \"orcamento\": número em reais, só dígitos, sem R$, pontos ou aspas (ex.: 4500).\nSe o lead informar uma faixa, use o MENOR valor.\nSe não houver orçamento, use null (sem aspas).}"
+              "content": "=Você classifica leads de uma agência que faz sites para pousadas.\n\nLead:\nNome: {{ $json.body.nome }}\nEmpresa: {{ $json.body.empresa }}\nMensagem: {{ $json.body.mensagem }}\n\nCritérios:\n- quente: necessidade clara E (prazo curto OU orçamento informado)\n- morno: tem interesse, mas sem prazo nem orçamento\n- frio: só curiosidade, pedido fora do escopo ou spam\n\nRegras do orçamento:\n- número em reais, só dígitos (ex.: 4500)\n- se for uma faixa, use o MENOR valor\n- se não houver orçamento, use null\n\nResponda APENAS com um JSON válido, sem texto antes ou depois e sem ```:\n{\"classificacao\": \"quente\" | \"morno\" | \"frio\", \"motivo\": \"frase curta\", \"orcamento\": número ou null}"
             }
           ]
         },
@@ -170,13 +170,15 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "fallbackOutput": "extra"
+        }
       },
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
         720,
-        -16
+        -32
       ],
       "id": "76a69bf3-c4fb-41e5-aa24-98b809edcf40",
       "name": "Switch"
@@ -198,7 +200,7 @@
       "typeVersion": 1,
       "position": [
         944,
-        176
+        128
       ],
       "id": "651247dd-9bf3-47cf-9cd0-6887a820b493",
       "name": "cold"
@@ -209,10 +211,21 @@
       "typeVersion": 1,
       "position": [
         944,
-        0
+        -32
       ],
       "id": "bd623f74-ed64-4b3d-a5bc-54c4f151715d",
       "name": "warm"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        944,
+        272
+      ],
+      "id": "1baead44-83c8-463a-9531-02cbcf9857a9",
+      "name": "unexpected"
     }
   ],
   "pinData": {},
@@ -272,6 +285,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "unexpected",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     }
@@ -281,7 +301,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "370988e3-7764-47a9-9eef-00a611c916fe",
+  "versionId": "d34f75d9-81ef-4529-8196-aea93adb3881",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
