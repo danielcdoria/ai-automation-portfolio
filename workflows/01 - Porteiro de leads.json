@@ -1,0 +1,216 @@
+{
+  "name": "01 - Porteiro de leads",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "novo-lead",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a485fbbe-ba11-4873-a47d-29059add3de6",
+      "name": "Webhook",
+      "webhookId": "ac0178c3-7a56-4984-8569-e390ed9b94db"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Você classifica leads de uma agência que faz sites para pousadas.\n\nLead:\nNome: {{ $json.body.nome }}\nEmpresa: {{ $json.body.empresa }}\nMensagem: {{ $json.body.mensagem }}\n\nCritérios:\n- quente: necessidade clara E (prazo curto OU orçamento informado)\n- morno: tem interesse, mas sem prazo nem orçamento\n- frio: só curiosidade, pedido fora do escopo ou spam\n\nResponda APENAS com um JSON válido, sem texto antes ou depois e sem ```:\n{\"classificacao\": \"quente\" | \"morno\" | \"frio\", \"motivo\": \"frase curta em português\"}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c98d8a31-7e97-4755-826e-15636bdb5b3f",
+      "name": "Message a model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "MoK76H0lWFbh22ST",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "91ce6c51-2ca6-416d-97f1-399bbe704580",
+              "name": "nome",
+              "value": "={{ $('Webhook').item.json.body.nome}}",
+              "type": "string"
+            },
+            {
+              "id": "55461bb4-1912-4935-9430-d7bb9b96542c",
+              "name": "email",
+              "value": "={{ $('Webhook').item.json.body.email}}",
+              "type": "string"
+            },
+            {
+              "id": "05409f2e-6d5e-47b3-a2e1-aa612509c7a0",
+              "name": "classificacao",
+              "value": "={{ JSON.parse($json.content.find(b => b.type === 'text').text).classificacao }}",
+              "type": "string"
+            },
+            {
+              "id": "db779afd-0725-43b6-8c72-604380057ace",
+              "name": "motivo",
+              "value": "={{ JSON.parse($json.content.find(b => b.type === 'text').text).motivo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        544,
+        0
+      ],
+      "id": "e43a1b12-d231-4f36-8076-c55f737c0899",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "acd2e446-2f5e-4033-a7c8-902aa89e07fc",
+              "leftValue": "={{ $json.classificacao }}",
+              "rightValue": "quente",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        752,
+        0
+      ],
+      "id": "824fe924-f921-4e5a-911d-a02900a91467",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        928,
+        96
+      ],
+      "id": "6434d246-c910-4ff8-9f41-126658e3cb91",
+      "name": "Só registrar"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        928,
+        -64
+      ],
+      "id": "d76b8b6c-ca35-490e-993d-2f2f263a5f8d",
+      "name": "Avisar no slack"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Avisar no slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Só registrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fc3b1283-bef7-477d-9dcd-56a7467bcac8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
+  },
+  "nodeGroups": [],
+  "id": "EbvsfRnyWqGv6qVW",
+  "tags": []
+}
