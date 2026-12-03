@@ -248,10 +248,6 @@
                 "value": "={{ $json.reason}}"
               },
               {
-                "property": "budget_usd",
-                "value": "={{ $json.budget }}"
-              },
-              {
                 "property": "lead_classification",
                 "value": "={{ $json.classification }}"
               }
@@ -269,6 +265,71 @@
       ],
       "id": "4b46d810-adc6-4394-ad6f-81c0d0172a8d",
       "name": "Upsert contact in HubSpot",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "mQkRTVqTxYI2e7A3",
+          "name": "HubSpot Service Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "730534b4-ed0d-47b5-adb2-b6bedf879795",
+              "leftValue": "={{ $('Edit Fields').item.json.budget }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1216,
+        -16
+      ],
+      "id": "48a56a0d-bb22-413e-8423-867d370fbbdd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Edit Fields').item.json.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "budget_usd",
+                "value": "={{ $('Edit Fields').item.json.budget }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        1424,
+        -144
+      ],
+      "id": "49a69661-d57d-421a-9438-6d69ff7fbd46",
+      "name": "Update budget in HubSpot",
       "credentials": {
         "hubspotAppToken": {
           "id": "mQkRTVqTxYI2e7A3",
@@ -351,7 +412,24 @@
     },
     "Upsert contact in HubSpot": {
       "main": [
-        []
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update budget in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
@@ -360,7 +438,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "767201f0-8930-4ec5-af6e-9ffc93a696ee",
+  "versionId": "a3caf70b-d207-4485-96ff-2c563dbda490",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
