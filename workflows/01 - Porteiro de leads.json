@@ -241,6 +241,22 @@
         "email": "={{ $json.email }}",
         "additionalFields": {
           "companyName": "={{ $json.company}}",
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "ai_reason",
+                "value": "={{ $json.reason}}"
+              },
+              {
+                "property": "budget_usd",
+                "value": "={{ $json.budget }}"
+              },
+              {
+                "property": "lead_classification",
+                "value": "={{ $json.classification }}"
+              }
+            ]
+          },
           "firstName": "={{ $json.name }}"
         },
         "options": {}
@@ -344,7 +360,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e550e29a-4737-49c9-9269-95c1e7e9e744",
+  "versionId": "b22506e1-2345-4677-bcdc-eb6943ee83d6",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
