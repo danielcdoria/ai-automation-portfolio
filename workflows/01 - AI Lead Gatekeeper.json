@@ -1,5 +1,5 @@
 {
-  "name": "01 - Porteiro de leads",
+  "name": "01 - AI Lead Gatekeeper",
   "nodes": [
     {
       "parameters": {
@@ -214,7 +214,7 @@
           "value": "#hot-leads",
           "mode": "name"
         },
-        "text": "=🔥 new HOT lead\nName: {{ $json.name }}\nCompany: {{ $json.company }}\nBudget: {{ $json.budget ? 'R$' + $json.budget : \"não informado\" }}\nReason: {{ $json.reason }}\nMessage: {{ $json.message}}",
+        "text": "=🔥 new HOT lead\nName: {{ $json.name }}\nCompany: {{ $json.company }}\nBudget: {{ $json.budget ? '$' + $json.budget : \"not stated\" }}\nReason: {{ $json.reason }}\nMessage: {{ $json.message}}",
         "otherOptions": {
           "includeLinkToWorkflow": false
         }
@@ -360,7 +360,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "b22506e1-2345-4677-bcdc-eb6943ee83d6",
+  "versionId": "767201f0-8930-4ec5-af6e-9ffc93a696ee",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
