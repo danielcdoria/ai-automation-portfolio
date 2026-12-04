@@ -29,7 +29,7 @@ flowchart LR
 5. **HubSpot** creates or updates the contact by email (upsert), so a lead who writes twice is never duplicated.
 
 ### Design decisions
-
+- **Webhook authentication:** requests without the secret header are rejected before any AI call, so spam can't burn API credits.
 - **Structured output:** the prompt asks for JSON only, and the budget is a number or `null`, never text. The next steps can filter and compare it reliably.
 - **No reliance on response position:** Claude may return a "thinking" block before the answer, so the workflow finds the text block by type instead of by index.
 - **Fallback route:** any unexpected classification goes to a separate branch instead of disappearing silently.
@@ -55,19 +55,27 @@ n8n (self-hosted with Docker Compose), Claude API, Slack API, HubSpot CRM API, w
    - **Slack:** a Slack app with the `chat:write` bot scope, invited to a `#hot-leads` channel (Bot User OAuth Token + Signing Secret).
    - **HubSpot:** a service key with `crm.objects.contacts.read`, `crm.objects.contacts.write` and `crm.schemas.contacts.read`.
 4. In HubSpot, create three contact properties: `Lead Classification` (dropdown: hot, warm, cold), `AI Reason` (multi-line text) and `Budget (USD)` (number).
-5. Click **Execute workflow** and send test leads:
+5. The webhook requires header authentication. In n8n, create a **Header Auth** credential named `X-Webhook-Token` with a long random secret (e.g. `openssl rand -hex 32`) and select it in the Webhook node. Store the secret in a shell variable without saving it to your history:
+   ```bash
+   read -s "WEBHOOK_TOKEN?Token: " && export WEBHOOK_TOKEN
+   ```
+   Then click **Execute workflow** and send test leads:
 
    **Hot** (Slack + HubSpot)
    ```bash
-   curl -X POST http://localhost:5678/webhook-test/new-lead -H "Content-Type: application/json" -d '{"name":"Sarah","email":"sarah@test.com","company":"Seaside Inn","message":"I need a website with online booking by the end of the month. Budget is $1,500 to $2,000."}'
+   curl -X POST http://localhost:5678/webhook-test/new-lead -H "Content-Type: application/json" -H "X-Webhook-Token: $WEBHOOK_TOKEN" -d '{"name":"Sarah","email":"sarah@test.com","company":"Seaside Inn","message":"I need a website with online booking by the end of the month. Budget is $1,500 to $2,000."}'
    ```
    **Warm** (HubSpot only)
    ```bash
-   curl -X POST http://localhost:5678/webhook-test/new-lead -H "Content-Type: application/json" -d '{"name":"Mike","email":"mike@test.com","company":"Pine Lodge","message":"We want to redo our website. Budget around $800, no rush."}'
+   curl -X POST http://localhost:5678/webhook-test/new-lead -H "Content-Type: application/json" -H "X-Webhook-Token: $WEBHOOK_TOKEN" -d '{"name":"Mike","email":"mike@test.com","company":"Pine Lodge","message":"We want to redo our website. Budget around $800, no rush."}'
    ```
    **Cold** (HubSpot only)
    ```bash
-   curl -X POST http://localhost:5678/webhook-test/new-lead -H "Content-Type: application/json" -d '{"name":"Tom","email":"tom@test.com","company":"-","message":"Do you fix laptops?"}'
+   curl -X POST http://localhost:5678/webhook-test/new-lead -H "Content-Type: application/json" -H "X-Webhook-Token: $WEBHOOK_TOKEN" -d '{"name":"Tom","email":"tom@test.com","company":"-","message":"Do you fix laptops?"}'
+   ```
+   **Without the token** (rejected before any AI call)
+   ```bash
+   curl -X POST http://localhost:5678/webhook-test/new-lead -H "Content-Type: application/json" -d '{"name":"Spam","email":"spam@test.com","company":"-","message":"spam"}'
    ```
 
 ### Example output
