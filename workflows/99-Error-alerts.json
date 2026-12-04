@@ -1,0 +1,72 @@
+{
+  "name": "99  - Error alerts",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ff3169e2-d825-4002-80a6-e443a88a881a",
+      "name": "99 - Error alerts"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#automation-errors",
+          "mode": "name"
+        },
+        "text": "=🚨 *Workflow failed*\n*Workflow:* {{ $json.workflow.name }}\n*Node with error:* {{ $json.execution.lastNodeExecuted }}\n*Error message:* {{ $json.execution.error.message }}\n*Execution url:* {{ $json.execution.url }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "86044c4b-084a-4e84-8529-659acc50344e",
+      "name": "Alert error on Slack",
+      "webhookId": "eb319fd1-46d0-4bba-aef6-28ff151f9d4f",
+      "credentials": {
+        "slackApi": {
+          "id": "1ykGBcCErVYt85aA",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "99 - Error alerts": {
+      "main": [
+        [
+          {
+            "node": "Alert error on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "63052f0b-56dc-436b-b857-0e573474214b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
+  },
+  "nodeGroups": [],
+  "id": "SM4mnyLf3pLBnLbS",
+  "tags": []
+}

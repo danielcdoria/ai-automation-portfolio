@@ -11,7 +11,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        0,
+        48,
         0
       ],
       "id": "a485fbbe-ba11-4873-a47d-29059add3de6",
@@ -49,6 +49,8 @@
       ],
       "id": "c98d8a31-7e97-4755-826e-15636bdb5b3f",
       "name": "Message a model",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "anthropicApi": {
           "id": "MoK76H0lWFbh22ST",
@@ -207,8 +209,8 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        992,
-        224
+        720,
+        288
       ],
       "id": "1baead44-83c8-463a-9531-02cbcf9857a9",
       "name": "unexpected"
@@ -230,11 +232,13 @@
       "typeVersion": 2.7,
       "position": [
         992,
-        -224
+        -272
       ],
       "id": "5228c673-61b4-41ce-a04f-39bcf5a351c1",
       "name": "Alert hot lead on slack",
       "webhookId": "217a3d9e-7114-4a00-9ff6-d4121478dc67",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "slackApi": {
           "id": "1ykGBcCErVYt85aA",
@@ -268,10 +272,12 @@
       "typeVersion": 2.3,
       "position": [
         992,
-        -16
+        96
       ],
       "id": "4b46d810-adc6-4394-ad6f-81c0d0172a8d",
       "name": "Upsert contact in HubSpot",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "hubspotAppToken": {
           "id": "mQkRTVqTxYI2e7A3",
@@ -308,7 +314,7 @@
       "typeVersion": 2.4,
       "position": [
         1216,
-        -16
+        96
       ],
       "id": "48a56a0d-bb22-413e-8423-867d370fbbdd",
       "name": "If"
@@ -332,15 +338,45 @@
       "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.3,
       "position": [
-        1424,
-        -144
+        1456,
+        80
       ],
       "id": "49a69661-d57d-421a-9438-6d69ff7fbd46",
       "name": "Update budget in HubSpot",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "hubspotAppToken": {
           "id": "mQkRTVqTxYI2e7A3",
           "name": "HubSpot Service Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Thanks for reaching out, {{ $json.name }}!",
+        "emailType": "text",
+        "message": "=Hi {{ $json.name }},\n\nThanks for reaching out! We've received your message and we'll get back to you {{ $json.classification === 'hot' ? 'within the next hour' : 'within 2 business days' }}.\n\nBest regards,\nDaniel\nDaniel Automation Lab",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        -96
+      ],
+      "id": "5e28a0d2-1896-4cfe-9b3c-3f79e93977c6",
+      "name": "Send confirmation email",
+      "webhookId": "b66a1098-400e-4a8d-b8e3-776cfbfceb4c",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1H88dvev6JcBjrAt",
+          "name": "Gmail account"
         }
       }
     }
@@ -392,11 +428,9 @@
             "node": "Alert hot lead on slack",
             "type": "main",
             "index": 0
-          }
-        ],
-        [
+          },
           {
-            "node": "Upsert contact in HubSpot",
+            "node": "Send confirmation email",
             "type": "main",
             "index": 0
           }
@@ -404,6 +438,23 @@
         [
           {
             "node": "Upsert contact in HubSpot",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send confirmation email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert contact in HubSpot",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send confirmation email",
             "type": "main",
             "index": 0
           }
@@ -438,14 +489,23 @@
           }
         ]
       ]
+    },
+    "Alert hot lead on slack": {
+      "main": [
+        []
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "SM4mnyLf3pLBnLbS",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "b4166ad9-f832-4aa0-80f2-97bc7d92950e",
+  "versionId": "105019ca-1483-4caa-8c75-0b88085dbe34",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
