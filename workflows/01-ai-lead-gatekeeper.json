@@ -5,6 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "new-lead",
+        "authentication": "headerAuth",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
@@ -15,7 +16,13 @@
       ],
       "id": "a485fbbe-ba11-4873-a47d-29059add3de6",
       "name": "Webhook",
-      "webhookId": "ac0178c3-7a56-4984-8569-e390ed9b94db"
+      "webhookId": "ac0178c3-7a56-4984-8569-e390ed9b94db",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "NwE5MDTpKzjB1qUI",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -438,7 +445,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "a3caf70b-d207-4485-96ff-2c563dbda490",
+  "versionId": "b4166ad9-f832-4aa0-80f2-97bc7d92950e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
