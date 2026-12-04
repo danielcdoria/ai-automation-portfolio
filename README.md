@@ -39,6 +39,9 @@ flowchart LR
 - **No guessing:** budgets in other currencies are set to `null` instead of asking the model to convert them, since it doesn't know today's exchange rate.
 - **Least privilege:** the Slack bot only has `chat:write`, and the HubSpot service key only has contact read/write and schema read scopes.
 - **Typed CRM fields:** `Lead Classification` is a dropdown that only accepts hot, warm or cold, so bad data is rejected instead of stored.
+- - **Retries:** every node that calls an external service retries 3 times with a 2-second wait, so short outages don't lose leads.
+- **Error alerts:** if a run still fails, a separate error workflow posts the workflow name, the failing node, the error message and a link to the execution in a Slack channel.
+- **Customer reply doesn't depend on the CRM:** the confirmation email runs in parallel with HubSpot, so a CRM failure never blocks the reply.
 
 ### Tech stack
 n8n (self-hosted with Docker Compose), Claude API, Slack API, HubSpot CRM API, webhooks, JSON
