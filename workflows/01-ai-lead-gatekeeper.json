@@ -1,5 +1,5 @@
 {
-  "name": "01 - AI Lead Gatekeeper",
+  "name": "01-ai-lead-gatekeeper",
   "nodes": [
     {
       "parameters": {
@@ -77,19 +77,19 @@
             {
               "id": "05409f2e-6d5e-47b3-a2e1-aa612509c7a0",
               "name": "=classification",
-              "value": "={{ JSON.parse($json.content.find(b => b.type === 'text').text).classification }}",
+              "value": "={{ (t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)))($json.content.find(b => b.type === 'text').text).classification }}",
               "type": "string"
             },
             {
               "id": "db779afd-0725-43b6-8c72-604380057ace",
               "name": "reason",
-              "value": "={{ JSON.parse($json.content.find(b => b.type === 'text').text).reason }}",
+              "value": "={{ (t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)))($json.content.find(b => b.type === 'text').text).reason }}",
               "type": "string"
             },
             {
               "id": "f4df1ebd-787a-49bb-a3dd-4ee6c09ae4c0",
               "name": "=budget",
-              "value": "={{ JSON.parse($json.content.find(b => b.type === 'text').text).budget }}",
+              "value": "={{ (t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)))($json.content.find(b => b.type === 'text').text).budget }}",
               "type": "number"
             },
             {
@@ -505,7 +505,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "105019ca-1483-4caa-8c75-0b88085dbe34",
+  "versionId": "836fbef4-07c0-4492-9b4b-7e93ee91e6a3",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
