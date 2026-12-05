@@ -46,6 +46,7 @@ flowchart LR
 - **Error alerts:** if a run still fails, a separate error workflow posts the workflow name, the failing node, the error message and a link to the execution.
 - **Least privilege:** the Slack bot only has `chat:write`, and the HubSpot service key only has contact read/write and schema read scopes.
 - **Typed CRM fields:** `Lead Classification` is a dropdown that only accepts hot, warm or cold, so bad data is rejected instead of stored.
+- **Robust JSON parsing:** the workflow extracts the text between the first { and the last } before parsing, so markdown fences or extra text from the model don't break it.
 
 ### Tech stack
 n8n (self-hosted with Docker Compose), Claude API, Slack API, HubSpot CRM API, Gmail API (OAuth2), webhooks, JSON
