@@ -12,5 +12,12 @@ services:
     volumes:
       - n8n_data:/home/node/.n8n
 
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+
 volumes:
   n8n_data:
+  ollama_data:

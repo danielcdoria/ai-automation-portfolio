@@ -1,0 +1,152 @@
+{
+  "name": "02a-index-knowledge-base",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "32bdacd5-da75-4d30-a254-66dd4f0759bf",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "pousada_sol",
+          "mode": "list",
+          "cachedResultName": "pousada_sol"
+        },
+        "clearStore": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        432,
+        0
+      ],
+      "id": "7636c379-95e4-433e-9d3d-d3d767cf2524",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        368,
+        208
+      ],
+      "id": "f480b62b-a950-4613-931d-d61c4c0a324f",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "uTC8JjcYMhZF1OVd",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "=search_document: {{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{$json.source}}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        208
+      ],
+      "id": "7c1d23ed-931c-47ca-a29b-cc8bfc4bc76c",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "jsCode": "const docs = [\n  ['checkin', 'Arrival and check-in times', 'Check-in is from 2 pm to 10 pm. Check-in after 10 pm must be arranged in advance by WhatsApp.'],\n  ['checkout', 'Departure and check-out times', 'Check-out is until 11 am. Late check-out until 2 pm costs R$ 80, subject to availability.'],\n  ['breakfast', 'Breakfast', 'Breakfast is included in all rates and served from 7 am to 10 am in the garden.'],\n  ['cancel', 'Cancellation policy', 'Free cancellation up to 7 days before arrival. After that, the first night is charged.'],\n  ['payment', 'Payment and deposit', 'We accept Pix and credit cards. A 30% deposit confirms the booking; the rest is paid at check-in.'],\n  ['parking', 'Parking', 'Free parking for 1 car per room, inside the property.'],\n  ['wifi', 'Wi-Fi and internet', 'Free Wi-Fi in all rooms and common areas. The password is on the card in your room.'],\n  ['pool', 'Swimming pool', 'The pool is open from 8 am to 8 pm. Children must be with an adult.'],\n  ['kids', 'Children and extra beds', 'Children up to 5 years old stay free in the parents\\' room. An extra bed costs R$ 60 per night.'],\n  ['location', 'Location and beach distance', 'We are 300 meters from Praia do Sol, a 4-minute walk.'],\n  ['transfer', 'Airport transfer', 'Airport transfer is available for R$ 120 each way and must be booked 48 hours in advance.'],\n  ['quiet', 'House rules and quiet hours', 'Quiet hours are from 10 pm to 8 am.'],\n];\nreturn docs.map(([source, title, text]) => ({ json: { source, text: `${title}: ${text}` } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "655c90b0-59d3-4500-b1c1-fb79547698b3",
+      "name": "Knowledge base"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Knowledge base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge base": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a05241fb-9aff-4f1f-b896-0f5c9bdf444d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
+  },
+  "nodeGroups": [],
+  "id": "42BBYROUU9C48B8z",
+  "tags": []
+}
