@@ -44,7 +44,7 @@
       "type": "@n8n/n8n-nodes-langchain.anthropic",
       "typeVersion": 1,
       "position": [
-        224,
+        256,
         0
       ],
       "id": "c98d8a31-7e97-4755-826e-15636bdb5b3f",
@@ -614,7 +614,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "0fea3a3f-5c9a-4614-9637-10e40b8a2730",
+  "versionId": "9703d65e-5f48-48b7-a501-c90cf77ef150",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
