@@ -53,7 +53,7 @@ flowchart LR
 
 ## Cost and speed
 
-- **Cost:** about **US$ TBD per question** (two Claude Haiku calls: translation and answer; embeddings run locally for free).
+- **Cost:** about **US$ 0.0001 per question** at most, so roughly 10,000 questions per US$ 1. Each question makes two Claude Haiku calls (translation and answer); embeddings run locally for free. Measured in the Anthropic console: a full day of testing (78 evaluation questions plus manual tests and another workflow) cost about US$ 0.0075.
 - **Speed:** 1.6 to 3 seconds per question, end to end.
 
 ## Run it
