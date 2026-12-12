@@ -7,7 +7,7 @@ I'm a software developer from Brazil building AI-powered automations with n8n an
 | Project | What it does | Stack | Demo | Status |
 |---|---|---|---|---|
 | [AI Lead Gatekeeper](docs/01-ai-lead-gatekeeper.md) | Classifies every new lead as hot, warm or cold, alerts Slack on hot leads, saves all leads to HubSpot and emails a confirmation. | n8n, Claude, HubSpot, Slack, Gmail | [2-min video](https://www.youtube.com/watch?v=nEmDo_03kqc) | Done |
-| [Guest Support RAG](docs/02-guest-support-rag.md) | Answers guest questions only from an inn's FAQ, cites the source, and hands off to a human on Slack when the answer isn't there. 30/30 on its evaluation set. | n8n, Claude, Ollama embeddings, vector store, Slack | Coming soon | Done |
+| [Guest Support RAG](docs/02-guest-support-rag.md) | Answers guest questions only from an inn's FAQ, cites the source, and hands off to a human on Slack when the answer isn't there. 30/30 on its evaluation set. | n8n, Claude, Ollama embeddings, vector store, Slack | [2-min video](https://youtu.be/JNQ2XkOzkts) | Done |
 
 ## What these projects have in common
 

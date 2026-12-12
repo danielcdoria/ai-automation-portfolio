@@ -6,6 +6,8 @@ An assistant that answers guest questions for a small inn **using only the inn's
 
 ← [Back to the portfolio](../README.md)
 
+▶ **[Watch the 2-minute demo](https://youtu.be/JNQ2XkOzkts)**
+
 ## How it works
 
 ```mermaid
