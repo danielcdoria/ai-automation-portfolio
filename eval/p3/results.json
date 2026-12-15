@@ -1,0 +1,1211 @@
+{
+  "summary": {
+    "documents": 20,
+    "perfect": 20,
+    "errors": 0,
+    "per_field_correct": {
+      "issuer": 20,
+      "date": 20,
+      "total": 20,
+      "items": 20,
+      "status": 20,
+      "reasons": 20
+    },
+    "total_cost_usd": 0.003948,
+    "avg_cost_usd": 0.000197
+  },
+  "cases": [
+    {
+      "file": "doc_01.png",
+      "kind": "blurry_ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "MARCENARIA ALFA LTDA",
+        "date": "2026-10-25",
+        "items": [
+          {
+            "description": "Revisao geral",
+            "amount": 1120
+          },
+          {
+            "description": "Montagem",
+            "amount": 1195.75
+          },
+          {
+            "description": "Consultoria tecnica",
+            "amount": 760
+          }
+        ],
+        "total": 3075.75,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "MARCENARIA ALFA LTDA",
+        "date": "2026-10-25",
+        "total": 3075.75,
+        "items": [
+          {
+            "amount": 1120,
+            "description": "Revisao geral"
+          },
+          {
+            "amount": 1195.75,
+            "description": "Montagem"
+          },
+          {
+            "amount": 760,
+            "description": "Consultoria tecnica"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000195
+      }
+    },
+    {
+      "file": "doc_02.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "CLINICA VERDE LTDA",
+        "date": "2026-11-24",
+        "items": [
+          {
+            "description": "Manutencao",
+            "amount": 1020
+          },
+          {
+            "description": "Material",
+            "amount": 965.5
+          },
+          {
+            "description": "Montagem",
+            "amount": 725
+          }
+        ],
+        "total": 2710.5,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "CLINICA VERDE LTDA",
+        "date": "2026-11-24",
+        "total": 2710.5,
+        "items": [
+          {
+            "amount": 1020,
+            "description": "Manutencao"
+          },
+          {
+            "amount": 965.5,
+            "description": "Material"
+          },
+          {
+            "amount": 725,
+            "description": "Montagem"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000196
+      }
+    },
+    {
+      "file": "doc_03.png",
+      "kind": "mismatch",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "ELETRICA CENTRAL LTDA",
+        "date": "2026-11-09",
+        "items": [
+          {
+            "description": "Montagem",
+            "amount": 225
+          },
+          {
+            "description": "Frete",
+            "amount": 630.5
+          },
+          {
+            "description": "Manutencao",
+            "amount": 250
+          },
+          {
+            "description": "Taxa de visita",
+            "amount": 305.9
+          }
+        ],
+        "total": 1461.4,
+        "status": "needs_review",
+        "reasons": [
+          "sum_mismatch"
+        ]
+      },
+      "got": {
+        "issuer": "ELETRICA CENTRAL LTDA",
+        "date": "2026-11-09",
+        "total": 1461.4,
+        "items": [
+          {
+            "amount": 225,
+            "description": "Montagem"
+          },
+          {
+            "amount": 630.5,
+            "description": "Frete"
+          },
+          {
+            "amount": 250,
+            "description": "Manutencao"
+          },
+          {
+            "amount": 305.9,
+            "description": "Taxa de visita"
+          }
+        ],
+        "status": "needs_review",
+        "reasons": [
+          "sum_mismatch"
+        ],
+        "cost_usd": 0.00022
+      }
+    },
+    {
+      "file": "doc_04.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "HIDRAULICA BOA AGUA LTDA",
+        "date": "2026-11-22",
+        "items": [
+          {
+            "description": "Revisao geral",
+            "amount": 1415
+          },
+          {
+            "description": "Montagem",
+            "amount": 465.9
+          },
+          {
+            "description": "Material",
+            "amount": 1020.5
+          },
+          {
+            "description": "Instalacao",
+            "amount": 1475
+          }
+        ],
+        "total": 4376.4,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "HIDRAULICA BOA AGUA LTDA",
+        "date": "2026-11-22",
+        "total": 4376.4,
+        "items": [
+          {
+            "amount": 1415,
+            "description": "Revisao geral"
+          },
+          {
+            "amount": 465.9,
+            "description": "Montagem"
+          },
+          {
+            "amount": 1020.5,
+            "description": "Material"
+          },
+          {
+            "amount": 1475,
+            "description": "Instalacao"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000213
+      }
+    },
+    {
+      "file": "doc_05.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "PINTURAS RIO LTDA",
+        "date": "2026-12-08",
+        "items": [
+          {
+            "description": "Pecas",
+            "amount": 855
+          },
+          {
+            "description": "Transporte",
+            "amount": 1325.9
+          },
+          {
+            "description": "Material",
+            "amount": 1220
+          },
+          {
+            "description": "Taxa de visita",
+            "amount": 725
+          }
+        ],
+        "total": 4125.9,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "PINTURAS RIO LTDA",
+        "date": "2026-12-08",
+        "total": 4125.9,
+        "items": [
+          {
+            "amount": 855,
+            "description": "Pecas"
+          },
+          {
+            "amount": 1325.9,
+            "description": "Transporte"
+          },
+          {
+            "amount": 1220,
+            "description": "Material"
+          },
+          {
+            "amount": 725,
+            "description": "Taxa de visita"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000202
+      }
+    },
+    {
+      "file": "doc_06.png",
+      "kind": "mismatch",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "SERRALHERIA NORTE LTDA",
+        "date": "2026-12-15",
+        "items": [
+          {
+            "description": "Manutencao",
+            "amount": 280
+          },
+          {
+            "description": "Taxa de visita",
+            "amount": 330
+          },
+          {
+            "description": "Instalacao",
+            "amount": 455.9
+          },
+          {
+            "description": "Consultoria tecnica",
+            "amount": 210.9
+          },
+          {
+            "description": "Limpeza pos-obra",
+            "amount": 1025.75
+          }
+        ],
+        "total": 2352.55,
+        "status": "needs_review",
+        "reasons": [
+          "sum_mismatch"
+        ]
+      },
+      "got": {
+        "issuer": "SERRALHERIA NORTE LTDA",
+        "date": "2026-12-15",
+        "total": 2352.55,
+        "items": [
+          {
+            "amount": 280,
+            "description": "Manutencao"
+          },
+          {
+            "amount": 330,
+            "description": "Taxa de visita"
+          },
+          {
+            "amount": 455.9,
+            "description": "Instalacao"
+          },
+          {
+            "amount": 210.9,
+            "description": "Consultoria tecnica"
+          },
+          {
+            "amount": 1025.75,
+            "description": "Limpeza pos-obra"
+          }
+        ],
+        "status": "needs_review",
+        "reasons": [
+          "sum_mismatch"
+        ],
+        "cost_usd": 0.00024
+      }
+    },
+    {
+      "file": "doc_07.png",
+      "kind": "mismatch",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "LAVANDERIA ESTRELA ME",
+        "date": "2026-10-14",
+        "items": [
+          {
+            "description": "Montagem",
+            "amount": 730.5
+          },
+          {
+            "description": "Consultoria tecnica",
+            "amount": 335.5
+          }
+        ],
+        "total": 1186.0,
+        "status": "needs_review",
+        "reasons": [
+          "sum_mismatch"
+        ]
+      },
+      "got": {
+        "issuer": "LAVANDERIA ESTRELA ME",
+        "date": "2026-10-14",
+        "total": 1186,
+        "items": [
+          {
+            "amount": 730.5,
+            "description": "Montagem"
+          },
+          {
+            "amount": 335.5,
+            "description": "Consultoria tecnica"
+          }
+        ],
+        "status": "needs_review",
+        "reasons": [
+          "sum_mismatch"
+        ],
+        "cost_usd": 0.000189
+      }
+    },
+    {
+      "file": "doc_08.png",
+      "kind": "missing_date",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "JARDINS DO SUL LTDA",
+        "date": null,
+        "items": [
+          {
+            "description": "Consultoria tecnica",
+            "amount": 1345.75
+          },
+          {
+            "description": "Material",
+            "amount": 555
+          },
+          {
+            "description": "Transporte",
+            "amount": 1005
+          }
+        ],
+        "total": 2905.75,
+        "status": "needs_review",
+        "reasons": [
+          "missing_field"
+        ]
+      },
+      "got": {
+        "issuer": "JARDINS DO SUL LTDA",
+        "date": null,
+        "total": 2905.75,
+        "items": [
+          {
+            "amount": 1345.75,
+            "description": "Consultoria tecnica"
+          },
+          {
+            "amount": 555,
+            "description": "Material"
+          },
+          {
+            "amount": 1005,
+            "description": "Transporte"
+          }
+        ],
+        "status": "needs_review",
+        "reasons": [
+          "missing_field"
+        ],
+        "cost_usd": 0.000194
+      }
+    },
+    {
+      "file": "doc_09.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "TRANSPORTES LUZ LTDA",
+        "date": "2026-10-03",
+        "items": [
+          {
+            "description": "Manutencao",
+            "amount": 660
+          },
+          {
+            "description": "Transporte",
+            "amount": 665.75
+          }
+        ],
+        "total": 1325.75,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "TRANSPORTES LUZ LTDA",
+        "date": "2026-10-03",
+        "total": 1325.75,
+        "items": [
+          {
+            "amount": 660,
+            "description": "Manutencao"
+          },
+          {
+            "amount": 665.75,
+            "description": "Transporte"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000113
+      }
+    },
+    {
+      "file": "doc_10.png",
+      "kind": "mismatch",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "GRAFICA PONTO CERTO LTDA",
+        "date": "2026-12-18",
+        "items": [
+          {
+            "description": "Instalacao",
+            "amount": 1455
+          },
+          {
+            "description": "Montagem",
+            "amount": 725.75
+          },
+          {
+            "description": "Limpeza pos-obra",
+            "amount": 1130
+          }
+        ],
+        "total": 3265.25,
+        "status": "needs_review",
+        "reasons": [
+          "sum_mismatch"
+        ]
+      },
+      "got": {
+        "issuer": "GRAFICA PONTO CERTO LTDA",
+        "date": "2026-12-18",
+        "total": 3265.25,
+        "items": [
+          {
+            "amount": 1455,
+            "description": "Instalacao"
+          },
+          {
+            "amount": 725.75,
+            "description": "Montagem"
+          },
+          {
+            "amount": 1130,
+            "description": "Limpeza pos-obra"
+          }
+        ],
+        "status": "needs_review",
+        "reasons": [
+          "sum_mismatch"
+        ],
+        "cost_usd": 0.000193
+      }
+    },
+    {
+      "file": "doc_11.png",
+      "kind": "missing_total",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "VIDRACARIA CRISTAL LTDA",
+        "date": "2026-10-08",
+        "items": [
+          {
+            "description": "Consultoria tecnica",
+            "amount": 210.5
+          },
+          {
+            "description": "Limpeza pos-obra",
+            "amount": 100.75
+          },
+          {
+            "description": "Material",
+            "amount": 1465
+          },
+          {
+            "description": "Taxa de visita",
+            "amount": 610
+          },
+          {
+            "description": "Revisao geral",
+            "amount": 230
+          }
+        ],
+        "total": null,
+        "status": "needs_review",
+        "reasons": [
+          "missing_field"
+        ]
+      },
+      "got": {
+        "issuer": "VIDRACARIA CRISTAL LTDA",
+        "date": "2026-10-08",
+        "total": null,
+        "items": [
+          {
+            "amount": 210.5,
+            "description": "Consultoria tecnica"
+          },
+          {
+            "amount": 100.75,
+            "description": "Limpeza pos-obra"
+          },
+          {
+            "amount": 1465,
+            "description": "Material"
+          },
+          {
+            "amount": 610,
+            "description": "Taxa de visita"
+          },
+          {
+            "amount": 230,
+            "description": "Revisao geral"
+          }
+        ],
+        "status": "needs_review",
+        "reasons": [
+          "missing_field"
+        ],
+        "cost_usd": 0.000238
+      }
+    },
+    {
+      "file": "doc_12.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "AR FRIO CLIMATIZACAO LTDA",
+        "date": "2026-11-26",
+        "items": [
+          {
+            "description": "Transporte",
+            "amount": 595.75
+          },
+          {
+            "description": "Montagem",
+            "amount": 385.75
+          },
+          {
+            "description": "Limpeza pos-obra",
+            "amount": 1260
+          }
+        ],
+        "total": 2241.5,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "AR FRIO CLIMATIZACAO LTDA",
+        "date": "2026-11-26",
+        "total": 2241.5,
+        "items": [
+          {
+            "amount": 595.75,
+            "description": "Transporte"
+          },
+          {
+            "amount": 385.75,
+            "description": "Montagem"
+          },
+          {
+            "amount": 1260,
+            "description": "Limpeza pos-obra"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000197
+      }
+    },
+    {
+      "file": "doc_13.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "DEDETIZADORA SAFE LTDA",
+        "date": "2026-11-05",
+        "items": [
+          {
+            "description": "Manutencao",
+            "amount": 300
+          },
+          {
+            "description": "Pecas",
+            "amount": 1080.5
+          },
+          {
+            "description": "Montagem",
+            "amount": 325
+          },
+          {
+            "description": "Limpeza pos-obra",
+            "amount": 540
+          },
+          {
+            "description": "Mao de obra",
+            "amount": 1420.9
+          }
+        ],
+        "total": 3666.4,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "DEDETIZADORA SAFE LTDA",
+        "date": "2026-11-05",
+        "total": 3666.4,
+        "items": [
+          {
+            "amount": 300,
+            "description": "Manutencao"
+          },
+          {
+            "amount": 1080.5,
+            "description": "Pecas"
+          },
+          {
+            "amount": 325,
+            "description": "Montagem"
+          },
+          {
+            "amount": 540,
+            "description": "Limpeza pos-obra"
+          },
+          {
+            "amount": 1420.9,
+            "description": "Mao de obra"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000238
+      }
+    },
+    {
+      "file": "doc_14.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "PADARIA TRIGO BOM LTDA",
+        "date": "2026-10-03",
+        "items": [
+          {
+            "description": "Limpeza pos-obra",
+            "amount": 300
+          },
+          {
+            "description": "Consultoria tecnica",
+            "amount": 1430
+          }
+        ],
+        "total": 1730,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "PADARIA TRIGO BOM LTDA",
+        "date": "2026-10-03",
+        "total": 1730,
+        "items": [
+          {
+            "amount": 300,
+            "description": "Limpeza pos-obra"
+          },
+          {
+            "amount": 1430,
+            "description": "Consultoria tecnica"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000193
+      }
+    },
+    {
+      "file": "doc_15.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "COSTURA FINA ME",
+        "date": "2026-12-02",
+        "items": [
+          {
+            "description": "Mao de obra",
+            "amount": 725.9
+          },
+          {
+            "description": "Instalacao",
+            "amount": 780.9
+          },
+          {
+            "description": "Pecas",
+            "amount": 1470.9
+          },
+          {
+            "description": "Revisao geral",
+            "amount": 445
+          },
+          {
+            "description": "Frete",
+            "amount": 805
+          }
+        ],
+        "total": 4227.7,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "COSTURA FINA ME",
+        "date": "2026-12-02",
+        "total": 4227.7,
+        "items": [
+          {
+            "amount": 725.9,
+            "description": "Mao de obra"
+          },
+          {
+            "amount": 780.9,
+            "description": "Instalacao"
+          },
+          {
+            "amount": 1470.9,
+            "description": "Pecas"
+          },
+          {
+            "amount": 445,
+            "description": "Revisao geral"
+          },
+          {
+            "amount": 805,
+            "description": "Frete"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000258
+      }
+    },
+    {
+      "file": "doc_16.png",
+      "kind": "missing_total",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "CHAVEIRO RAPIDO ME",
+        "date": "2026-10-17",
+        "items": [
+          {
+            "description": "Frete",
+            "amount": 1335.75
+          },
+          {
+            "description": "Limpeza pos-obra",
+            "amount": 450
+          }
+        ],
+        "total": null,
+        "status": "needs_review",
+        "reasons": [
+          "missing_field"
+        ]
+      },
+      "got": {
+        "issuer": "CHAVEIRO RAPIDO ME",
+        "date": "2026-10-17",
+        "total": null,
+        "items": [
+          {
+            "amount": 1335.75,
+            "description": "Frete"
+          },
+          {
+            "amount": 450,
+            "description": "Limpeza pos-obra"
+          }
+        ],
+        "status": "needs_review",
+        "reasons": [
+          "missing_field"
+        ],
+        "cost_usd": 0.000113
+      }
+    },
+    {
+      "file": "doc_17.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "LIMPEZA TOTAL LTDA",
+        "date": "2026-12-22",
+        "items": [
+          {
+            "description": "Pecas",
+            "amount": 680.75
+          },
+          {
+            "description": "Material",
+            "amount": 150.75
+          },
+          {
+            "description": "Frete",
+            "amount": 255.9
+          }
+        ],
+        "total": 1087.4,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "LIMPEZA TOTAL LTDA",
+        "date": "2026-12-22",
+        "total": 1087.4,
+        "items": [
+          {
+            "amount": 680.75,
+            "description": "Pecas"
+          },
+          {
+            "amount": 150.75,
+            "description": "Material"
+          },
+          {
+            "amount": 255.9,
+            "description": "Frete"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000176
+      }
+    },
+    {
+      "file": "doc_18.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "MADEIREIRA PINHO LTDA",
+        "date": "2026-12-03",
+        "items": [
+          {
+            "description": "Taxa de visita",
+            "amount": 815.9
+          },
+          {
+            "description": "Transporte",
+            "amount": 855
+          },
+          {
+            "description": "Pecas",
+            "amount": 70.9
+          },
+          {
+            "description": "Instalacao",
+            "amount": 1490
+          }
+        ],
+        "total": 3231.8,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "MADEIREIRA PINHO LTDA",
+        "date": "2026-12-03",
+        "total": 3231.8,
+        "items": [
+          {
+            "amount": 815.9,
+            "description": "Taxa de visita"
+          },
+          {
+            "amount": 855,
+            "description": "Transporte"
+          },
+          {
+            "amount": 70.9,
+            "description": "Pecas"
+          },
+          {
+            "amount": 1490,
+            "description": "Instalacao"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000217
+      }
+    },
+    {
+      "file": "doc_19.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "INFORMATICA BYTE LTDA",
+        "date": "2026-11-23",
+        "items": [
+          {
+            "description": "Taxa de visita",
+            "amount": 775
+          },
+          {
+            "description": "Manutencao",
+            "amount": 1170.75
+          }
+        ],
+        "total": 1945.75,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "INFORMATICA BYTE LTDA",
+        "date": "2026-11-23",
+        "total": 1945.75,
+        "items": [
+          {
+            "amount": 775,
+            "description": "Taxa de visita"
+          },
+          {
+            "amount": 1170.75,
+            "description": "Manutencao"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000166
+      }
+    },
+    {
+      "file": "doc_20.png",
+      "kind": "ok",
+      "checks": {
+        "issuer": true,
+        "date": true,
+        "total": true,
+        "items": true,
+        "status": true,
+        "reasons": true
+      },
+      "expected": {
+        "issuer": "BUFFET SABOR CASEIRO LTDA",
+        "date": "2026-12-07",
+        "items": [
+          {
+            "description": "Montagem",
+            "amount": 345
+          },
+          {
+            "description": "Material",
+            "amount": 1465
+          },
+          {
+            "description": "Instalacao",
+            "amount": 745.5
+          },
+          {
+            "description": "Transporte",
+            "amount": 585.5
+          }
+        ],
+        "total": 3141.0,
+        "status": "approved",
+        "reasons": []
+      },
+      "got": {
+        "issuer": "BUFFET SABOR CASEIRO LTDA",
+        "date": "2026-12-07",
+        "total": 3141,
+        "items": [
+          {
+            "amount": 345,
+            "description": "Montagem"
+          },
+          {
+            "amount": 1465,
+            "description": "Material"
+          },
+          {
+            "amount": 745.5,
+            "description": "Instalacao"
+          },
+          {
+            "amount": 585.5,
+            "description": "Transporte"
+          }
+        ],
+        "status": "approved",
+        "reasons": [],
+        "cost_usd": 0.000197
+      }
+    }
+  ]
+}

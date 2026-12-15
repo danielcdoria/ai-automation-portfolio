@@ -1,0 +1,480 @@
+{
+  "name": "03-document-intake",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Recibo",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "recibo",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -656,
+        128
+      ],
+      "id": "0a262d64-f72a-4d4f-bf24-64d553c18968",
+      "name": "On form submission",
+      "webhookId": "dbab723e-354f-4d39-846b-db6dea56202c"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-5-5"
+        },
+        "text": "=Extract data from this receipt. Reply with JSON only, no text around it, in this exact format:\n{\"issuer\": string, \"date\": \"YYYY-MM-DD\", \"items\": [{\"description\": string, \"amount\": number}], \"total\": number}\nAmounts are plain numbers with a dot as decimal separator (400.00), no currency symbol. Read what is printed; do not calculate or fix anything. If a field is unreadable, use null.",
+        "inputType": "binary",
+        "binaryPropertyName": "recibo",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        448
+      ],
+      "id": "4f7ab0a9-24b6-4fb0-a00b-f571751163f3",
+      "name": "Analyze image",
+      "credentials": {
+        "anthropicApi": {
+          "id": "MoK76H0lWFbh22ST",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const PRICE_IN = 0.10;   // US$ por 1 milhao de tokens de entrada (Haiku 5.5, ate 100 mil tokens)\nconst PRICE_OUT = 0.50;  // US$ por 1 milhao de tokens de saida\n\nconst out = [];\nfor (const item of $input.all()) {\n  const usage = item.json.usage || {};\n  const inTok = usage.input_tokens || 0;\n  const outTok = usage.output_tokens || 0;\n  const costUsd = Math.round(((inTok * PRICE_IN + outTok * PRICE_OUT) / 1e6) * 1e6) / 1e6;\n\n  const blocks = item.json.content || [];\n  const textBlock = blocks.find(b => b.type === 'text');\n  const reasons = [];\n  let data = null;\n\n  // 1) ler o JSON; falhou = humano\n  try {\n    const raw = (textBlock?.text || '').replace(/```json|```/g, '').trim();\n    data = JSON.parse(raw);\n  } catch (e) {\n    reasons.push('parse_error');\n  }\n\n  if (!data) {\n    out.push({ json: { issuer: null, date: null, items: [], total: null, sum_items: null, sum_matches: false, needs_review: true, reasons, input_tokens: inTok, output_tokens: outTok, cost_usd: costUsd } });\n    continue;\n  }\n\n  // 2) somar os itens com o codigo\n  const items = Array.isArray(data.items) ? data.items : [];\n  const sum = Math.round(items.reduce((s, i) => s + (Number(i.amount) || 0), 0) * 100) / 100;\n  const total = data.total === null || data.total === undefined ? null : Number(data.total);\n  const sumMatches = total !== null && Math.abs(sum - total) < 0.01;\n\n  // 3) motivos para revisar\n  if (total !== null && !sumMatches) reasons.push('sum_mismatch');\n  if (data.issuer == null || data.date == null || total === null || items.length === 0) reasons.push('missing_field');\n\n  out.push({ json: { issuer: data.issuer ?? null, date: data.date ?? null, items, total, sum_items: sum, sum_matches: sumMatches, needs_review: reasons.length > 0, reasons, input_tokens: inTok, output_tokens: outTok, cost_usd: costUsd } });\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        448
+      ],
+      "id": "0a899976-a315-40dc-8e33-ac0f5eb0ace4",
+      "name": "Parse and validate"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "recibo",
+        "destinationKey": "file_b64",
+        "options": {
+          "keepSource": "both"
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        240
+      ],
+      "id": "3f00f202-42da-4509-a911-86cbbb741cd5",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "value": "={{ $json.file_b64 }}",
+        "dataPropertyName": "file_hash"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        240
+      ],
+      "id": "4370f7d1-c514-40ad-bac2-802b00d8f80f",
+      "name": "Crypto"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*)::int AS n FROM documents WHERE file_hash = $1;",
+        "options": {
+          "queryReplacement": "={{ $json.file_hash }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        0,
+        240
+      ],
+      "id": "aeba9301-c93c-4fc5-8664-359ae8fb02b0",
+      "name": "Already processed?",
+      "credentials": {
+        "postgres": {
+          "id": "jMcsCPmtB5WlI7ae",
+          "name": "Postgres p3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "02734bb8-fdbc-478c-900f-bd7f6a5d54d2",
+              "leftValue": "={{ $json.n }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -432,
+        448
+      ],
+      "id": "5f58f885-a90b-4beb-9727-08d8d677a5d8",
+      "name": "New file?"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        -656,
+        448
+      ],
+      "id": "916f1e10-c24a-47a5-b2c6-b263b0593ea7",
+      "name": "Restore file"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO documents (file_hash, file_name, issuer, doc_date, total, sum_items, items, status, reasons, cost_usd)\nVALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9::jsonb, $10)\nON CONFLICT (file_hash) DO NOTHING\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [   $('Restore file').item.json.file_hash,   $('Restore file').item.binary.recibo.fileName,   $json.issuer,   $json.date,   $json.total,   $json.sum_items,   JSON.stringify($json.items),   $json.needs_review ? 'needs_review' : 'approved',   JSON.stringify($json.reasons),\n  $json.cost_usd ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -656,
+        656
+      ],
+      "id": "d926fa22-dade-4b47-bd81-036465df4eb2",
+      "name": "Save document",
+      "credentials": {
+        "postgres": {
+          "id": "jMcsCPmtB5WlI7ae",
+          "name": "Postgres p3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "38df44d9-5b18-4772-b656-29930f7df75f",
+              "leftValue": "={{ $('Parse and validate').item.json.needs_review }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8cb1af35-7c73-4557-9d78-24d90c648782",
+              "leftValue": "={{ $('Restore file').item.binary.recibo.fileName }}",
+              "rightValue": "eval_",
+              "operator": {
+                "type": "string",
+                "operation": "notStartsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -432,
+        656
+      ],
+      "id": "187af0a3-e465-446d-9dac-04c89eca0a13",
+      "name": "Needs review?"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#doc-approvals",
+          "mode": "name"
+        },
+        "message": "=Documento para revisar\nArquivo: {{ $('Restore file').item.binary.recibo.fileName }}\nEmissor: {{ $('Parse and validate').item.json.issuer }}\nTotal impresso: {{ $('Parse and validate').item.json.total }} | Soma dos itens: {{ $('Parse and validate').item.json.sum_items }}\nMotivos: {{ $('Parse and validate').item.json.reasons.join(', ') }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeUnit": "days"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        -208,
+        656
+      ],
+      "id": "9facee72-9632-4994-a81a-4f1c4fd10877",
+      "name": "Ask approval",
+      "webhookId": "705e1282-bb3c-4f62-8c35-0ac1ab5fb10d",
+      "credentials": {
+        "slackApi": {
+          "id": "1ykGBcCErVYt85aA",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE documents SET status = $1 WHERE id = $2 RETURNING id, status;",
+        "options": {
+          "queryReplacement": "={{ [ $json.data.approved ? 'approved' : 'rejected', $('Save document').item.json.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        0,
+        656
+      ],
+      "id": "0f10b04d-324a-4405-b56e-1ef523485413",
+      "name": "Record decision",
+      "credentials": {
+        "postgres": {
+          "id": "jMcsCPmtB5WlI7ae",
+          "name": "Postgres p3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "doc-intake",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -656,
+        272
+      ],
+      "id": "edc6d107-4484-4341-b048-641406851359",
+      "name": "Webhook",
+      "webhookId": "4aadbc8a-1ad9-4d95-9c11-e20d3b129402",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "NwE5MDTpKzjB1qUI",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Parse and validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Crypto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crypto": {
+      "main": [
+        [
+          {
+            "node": "Already processed?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Restore file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already processed?": {
+      "main": [
+        [
+          {
+            "node": "Restore file",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "New file?": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Restore file": {
+      "main": [
+        [
+          {
+            "node": "New file?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse and validate": {
+      "main": [
+        [
+          {
+            "node": "Save document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save document": {
+      "main": [
+        [
+          {
+            "node": "Needs review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs review?": {
+      "main": [
+        [
+          {
+            "node": "Ask approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask approval": {
+      "main": [
+        [
+          {
+            "node": "Record decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8d6c5093-8750-4bd9-828b-38f0befa2401",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "ejSNyOzrhHOo89Q6",
+  "tags": []
+}
