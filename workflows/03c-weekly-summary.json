@@ -1,0 +1,169 @@
+{
+  "name": "03c-weekly-summary",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "998f78e5-85c6-446d-8b93-73151334c399",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, file_name, created_at\nFROM documents\nWHERE status = 'needs_review'\n  AND created_at < now() - interval '1 hour'\n  AND file_name NOT LIKE 'eval_%'\nORDER BY created_at;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "54c87343-ccc1-482e-951c-f9e386b28167",
+      "name": "Stuck docs",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "jMcsCPmtB5WlI7ae",
+          "name": "Postgres p3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  count(*)::int AS total,\n  count(*) FILTER (WHERE status = 'approved')::int AS approved,\n  count(*) FILTER (WHERE status = 'rejected')::int AS rejected,\n  count(*) FILTER (WHERE status = 'needs_review')::int AS needs_review,\n  COALESCE(sum(cost_usd), 0)::float AS cost_usd\nFROM documents\nWHERE created_at > now() - interval '7 days'\n  AND file_name NOT LIKE 'eval_%';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5ac4eb04-e05e-4c2f-87a2-620daa141ee6",
+      "name": "Totals",
+      "credentials": {
+        "postgres": {
+          "id": "jMcsCPmtB5WlI7ae",
+          "name": "Postgres p3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Totals').first().json;\nconst stuck = $('Stuck docs').all().map(i => i.json).filter(r => r.id);\n\nconst lines = [\n  `Documents in the last 7 days: ${t.total}`,\n  `Approved: ${t.approved}`,\n  `Rejected: ${t.rejected}`,\n  `Needs review: ${t.needs_review}`,\n  `Total cost: US$ ${Number(t.cost_usd).toFixed(6)}`,\n  '',\n  'Stuck documents (needs_review for more than 1 hour):',\n];\n\nif (stuck.length === 0) {\n  lines.push('No stuck documents.');\n} else {\n  for (const r of stuck) {\n    const since = new Date(r.created_at).toISOString().slice(0, 16).replace('T', ' ');\n    lines.push(`- #${r.id} ${r.file_name} (since ${since} UTC)`);\n  }\n}\n\nreturn [{ json: { subject: 'P3 weekly summary', body: lines.join('<br>') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ff3fe9df-62eb-4e0e-81d3-01f001ddc363",
+      "name": "Build email"
+    },
+    {
+      "parameters": {
+        "sendTo": "madebydoria+resumo@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "e96f3657-286f-47a3-8b89-2537d56986d5",
+      "name": "Send summary",
+      "webhookId": "13e27d48-12c6-4f34-9733-e05f49a44cda",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1H88dvev6JcBjrAt",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Totals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Totals": {
+      "main": [
+        [
+          {
+            "node": "Stuck docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stuck docs": {
+      "main": [
+        [
+          {
+            "node": "Build email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build email": {
+      "main": [
+        [
+          {
+            "node": "Send summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "SM4mnyLf3pLBnLbS",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "700d62ac-64e1-4bec-a9d0-dc4c2d43e8e9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
+  },
+  "nodeGroups": [],
+  "id": "yVQii4z1BwgSVTVd",
+  "tags": []
+}
