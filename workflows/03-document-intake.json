@@ -44,8 +44,8 @@
       "type": "@n8n/n8n-nodes-langchain.anthropic",
       "typeVersion": 1,
       "position": [
-        -208,
-        448
+        16,
+        352
       ],
       "id": "4f7ab0a9-24b6-4fb0-a00b-f571751163f3",
       "name": "Analyze image",
@@ -65,8 +65,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        0,
-        448
+        224,
+        352
       ],
       "id": "0a899976-a315-40dc-8e33-ac0f5eb0ace4",
       "name": "Parse and validate"
@@ -84,7 +84,7 @@
       "typeVersion": 1.2,
       "position": [
         -432,
-        240
+        128
       ],
       "id": "3f00f202-42da-4509-a911-86cbbb741cd5",
       "name": "Extract from File"
@@ -98,7 +98,7 @@
       "typeVersion": 2,
       "position": [
         -208,
-        240
+        128
       ],
       "id": "4370f7d1-c514-40ad-bac2-802b00d8f80f",
       "name": "Crypto"
@@ -115,7 +115,7 @@
       "typeVersion": 2.9,
       "position": [
         0,
-        240
+        128
       ],
       "id": "aeba9301-c93c-4fc5-8664-359ae8fb02b0",
       "name": "Already processed?",
@@ -155,8 +155,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        -432,
-        448
+        -208,
+        352
       ],
       "id": "5f58f885-a90b-4beb-9727-08d8d677a5d8",
       "name": "New file?"
@@ -170,8 +170,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.3,
       "position": [
-        -656,
-        448
+        -432,
+        352
       ],
       "id": "916f1e10-c24a-47a5-b2c6-b263b0593ea7",
       "name": "Restore file"
@@ -187,8 +187,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        -656,
-        656
+        -432,
+        560
       ],
       "id": "d926fa22-dade-4b47-bd81-036465df4eb2",
       "name": "Save document",
@@ -238,8 +238,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        -432,
-        656
+        -208,
+        560
       ],
       "id": "187af0a3-e465-446d-9dac-04c89eca0a13",
       "name": "Needs review?"
@@ -270,8 +270,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.7,
       "position": [
-        -208,
-        656
+        16,
+        560
       ],
       "id": "9facee72-9632-4994-a81a-4f1c4fd10877",
       "name": "Ask approval",
@@ -296,8 +296,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        0,
-        656
+        224,
+        560
       ],
       "id": "0f10b04d-324a-4405-b56e-1ef523485413",
       "name": "Record decision",
@@ -332,6 +332,52 @@
           "name": "Header Auth account"
         }
       }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "=to:madebydoria+recibos@gmail.com has:attachment (filename:png OR filename:jpg OR filename:jpeg)"
+        },
+        "options": {
+          "dataPropertyAttachmentsPrefixName": "attachment_",
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -656,
+        -32
+      ],
+      "id": "6f44957b-271b-4b02-a7d6-46c4daa8723f",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1H88dvev6JcBjrAt",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  const b = item.binary || {};\n  const key = Object.keys(b).find(k => k.startsWith('attachment_'));\n  if (!key) continue;\n  out.push({ json: { from: item.json.from?.text ?? '' }, binary: { recibo: b[key] } });\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        -32
+      ],
+      "id": "1327b71d-4288-4e47-802c-8a32f79f3567",
+      "name": "Pick attachment"
     }
   ],
   "pinData": {},
@@ -473,6 +519,28 @@
           }
         ]
       ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pick attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick attachment": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -484,9 +552,10 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "06c8bf1b-2460-44e2-b840-c7546cb9abe4",
+  "versionId": "3b6fb5e1-29b2-429a-a181-4bfc3e5d3258",
   "meta": {
-    "templateCredsSetupCompleted": true
+    "templateCredsSetupCompleted": true,
+    "instanceId": "632fef6f6e866e3c07d2e3b986720fb27184ee7bbc3e1351fcd9394120c8f80c"
   },
   "nodeGroups": [],
   "id": "ejSNyOzrhHOo89Q6",
