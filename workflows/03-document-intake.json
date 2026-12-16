@@ -49,6 +49,8 @@
       ],
       "id": "4f7ab0a9-24b6-4fb0-a00b-f571751163f3",
       "name": "Analyze image",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "anthropicApi": {
           "id": "MoK76H0lWFbh22ST",
@@ -117,6 +119,8 @@
       ],
       "id": "aeba9301-c93c-4fc5-8664-359ae8fb02b0",
       "name": "Already processed?",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "jMcsCPmtB5WlI7ae",
@@ -188,6 +192,8 @@
       ],
       "id": "d926fa22-dade-4b47-bd81-036465df4eb2",
       "name": "Save document",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "jMcsCPmtB5WlI7ae",
@@ -270,6 +276,8 @@
       "id": "9facee72-9632-4994-a81a-4f1c4fd10877",
       "name": "Ask approval",
       "webhookId": "705e1282-bb3c-4f62-8c35-0ac1ab5fb10d",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "slackApi": {
           "id": "1ykGBcCErVYt85aA",
@@ -293,6 +301,8 @@
       ],
       "id": "0f10b04d-324a-4405-b56e-1ef523485413",
       "name": "Record decision",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
       "credentials": {
         "postgres": {
           "id": "jMcsCPmtB5WlI7ae",
@@ -468,9 +478,13 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "SM4mnyLf3pLBnLbS",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "8d6c5093-8750-4bd9-828b-38f0befa2401",
+  "versionId": "06c8bf1b-2460-44e2-b840-c7546cb9abe4",
   "meta": {
     "templateCredsSetupCompleted": true
   },
