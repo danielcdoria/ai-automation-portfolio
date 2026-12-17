@@ -1,0 +1,239 @@
+{
+  "name": "04b - Booking approval",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2401de6f-cdd3-4000-95c6-8509a9f3a1c8",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE bookings SET notified = true\nWHERE id IN (SELECT id FROM bookings WHERE status = 'pending' AND notified = false ORDER BY id LIMIT 1)\nRETURNING id, guest_name, phone, start_day, nights, total_brl;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "06ece0ee-60ec-4fab-b612-2fe11d0049b9",
+      "name": "Claim pending booking",
+      "credentials": {
+        "postgres": {
+          "id": "jMcsCPmtB5WlI7ae",
+          "name": "Postgres p3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#booking-approvals",
+          "mode": "name"
+        },
+        "message": "=Pedido de reserva #{{ $json.id }}\nHóspede: {{ $json.guest_name }} ({{ $json.phone }})\nEntrada: {{ $json.start_day }} · {{ $json.nights }} noites\nTotal: R$ {{ $json.total_brl }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "disapproveLabel": "Disapprove"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeUnit": "days"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        432,
+        0
+      ],
+      "id": "304abe73-085d-4f9d-ba7e-d362a4ba81f5",
+      "name": "Ask booking approval",
+      "webhookId": "b48f4802-3f3a-4a42-ade9-5593ab8f3037",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "slackApi": {
+          "id": "1ykGBcCErVYt85aA",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "16615372-0bb9-449c-b889-dbf2ff9cf08a",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "c06810c3-c559-4cd0-bcb2-56b099057aee",
+      "name": "Approved"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH b AS (\n  UPDATE bookings SET status = 'confirmed'\n  WHERE id = $1 AND status = 'pending'\n  RETURNING start_day, nights\n)\nUPDATE inventory SET rooms_booked = rooms_booked + 1\nWHERE day >= (SELECT start_day FROM b) AND day < (SELECT start_day + nights FROM b)\nRETURNING day, rooms_booked;",
+        "options": {
+          "queryReplacement": "={{ $('Claim pending booking').item.json.id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        848,
+        -144
+      ],
+      "id": "938bb0d9-4eed-4802-9fd5-4a427e8a5a6c",
+      "name": "Confirm booking",
+      "credentials": {
+        "postgres": {
+          "id": "jMcsCPmtB5WlI7ae",
+          "name": "Postgres p3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE bookings SET status = 'rejected' WHERE id = $1 AND status = 'pending' RETURNING id, status;",
+        "options": {
+          "queryReplacement": "={{ $('Claim pending booking').item.json.id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        848,
+        96
+      ],
+      "id": "e1d71188-7194-4d2f-a3c5-c8d6c5c741cd",
+      "name": "Reject booking",
+      "credentials": {
+        "postgres": {
+          "id": "jMcsCPmtB5WlI7ae",
+          "name": "Postgres p3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Claim pending booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim pending booking": {
+      "main": [
+        [
+          {
+            "node": "Ask booking approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask booking approval": {
+      "main": [
+        [
+          {
+            "node": "Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved": {
+      "main": [
+        [
+          {
+            "node": "Confirm booking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "SM4mnyLf3pLBnLbS",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "0aa9630c-eac1-4207-acbc-057d87704652",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "Tjjqr7F4svd4N9hz",
+  "tags": []
+}
